@@ -115,7 +115,7 @@ dialog ol{padding-inline-start:22px;margin:8px 0}dialog li{margin:6px 0}
 .tabs button[aria-selected=true]{background:light-dark(#7b1530,#ff4f79);color:#fff;border-color:light-dark(#7b1530,#ff4f79)}
 .pane[hidden]{display:none}
 .cats{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}.cats button{min-height:38px;padding:4px 12px;font-size:14px;border-radius:999px}.cats button[aria-pressed=true]{background:var(--ink);color:var(--card)}
-.bases{display:grid;grid-template-columns:repeat(auto-fill,minmax(116px,1fr));gap:8px;margin-bottom:16px;max-height:390px;overflow-y:auto;padding:4px}
+.bases{display:grid;grid-template-columns:repeat(auto-fill,minmax(116px,1fr));gap:8px;margin-bottom:16px;max-height:min(60vh,560px);overflow-y:auto;padding:4px}
 .bases button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:10px 12px;text-align:right;font-weight:400}
 .bases button b{font-size:28px;line-height:1.2;font-weight:400}
 .bases button small{font-size:13px}
@@ -128,7 +128,8 @@ input[type=range]{width:100%;accent-color:var(--pink);min-height:32px}
 </style>
 <section class="card">
   <div class="tabs" role="tablist">
-    <button role="tab" id="t-style" aria-selected="true" data-p="p-style">סגנון</button>
+    <button role="tab" id="t-style" aria-selected="true" data-p="p-style">פונטים</button>
+    <button role="tab" id="t-edit" aria-selected="false" data-p="p-edit">עריכת פונט</button>
     <button role="tab" id="t-photo" aria-selected="false" data-p="p-photo">השראה מתמונה</button>
     <button role="tab" id="t-draw" aria-selected="false" data-p="p-draw">ציירי בעצמך</button>
   </div>
@@ -136,6 +137,10 @@ input[type=range]{width:100%;accent-color:var(--pink);min-height:32px}
   <div class="pane" id="p-style">
     <div class="cats" id="cats"></div>
     <div class="bases" id="bases"></div>
+  </div>
+
+  <div class="pane" id="p-edit" hidden>
+    <p style="margin-top:0" id="edit-base"></p>
     <div class="sl"><label for="weight">עובי</label><input type="range" id="weight" min="0" max="6" step="1"><output id="o-weight"></output></div>
     <div class="sl"><label for="width">רוחב</label><input type="range" id="width" min="70" max="140" step="1"><output id="o-width"></output></div>
     <div class="sl"><label for="slant">הטיה</label><input type="range" id="slant" min="-12" max="20" step="1"><output id="o-slant"></output></div>
@@ -342,6 +347,7 @@ function syncStyle(){
   $('width').value=S.width;$('o-width').textContent=S.width+'%';
   $('slant').value=S.slant;$('o-slant').textContent=S.slant+'°';
   $('spacing').value=S.spacing;$('o-spacing').textContent=S.spacing;
+  $('edit-base').textContent='עורכת את: '+info.n;
 }
 $('bases').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.base=b.dataset.id;S.weight=snapW(baseInfo(),S.weight);syncStyle();drawCanvas();schedule()});
 $('weight').addEventListener('input',e=>{S.weight=baseInfo().w[+e.target.value];syncStyle();drawCanvas();schedule()});
@@ -375,7 +381,7 @@ Reply with ONLY JSON: {"font":"<id>","weight":<n>,"width":<n>,"slant":<n>,"spaci
     const f=FONTS.find(x=>x.id===v.font)||FONTS[0];const cl=(n,a,z,d)=>Number.isFinite(+n)?Math.max(a,Math.min(z,Math.round(+n))):d;
     S.base=f.id;S.weight=snapW(f,cl(v.weight,100,900,400));S.width=cl(v.width,70,140,100);S.slant=cl(v.slant,-12,20,0);S.spacing=cl(v.spacing,-60,160,0);
     syncStyle();drawCanvas();schedule();
-    why.textContent=(typeof v.why==='string'&&v.why?v.why+' ':'')+`בחרתי ${f.n}. אפשר לשפר בלשונית "סגנון".`;
+    why.textContent=(typeof v.why==='string'&&v.why?v.why+' ':'')+`בחרתי ${f.n}. אפשר לשפר בלשונית "עריכת פונט".`;
   }catch(e){why.textContent=e&&e.code==='rate_limited'?'יותר מדי בקשות, נסי שוב בעוד דקה.':e&&(e.code==='not_granted'||e.code==='no_images')?'הניחוש לא זמין כאן. אפשר עדיין לצייר מעל התמונה.':'לא הצלחתי לנחש הפעם. נסי תמונה ברורה יותר.'}
   b.disabled=false;b.textContent='Claude, תנחש את הסגנון';
 });
