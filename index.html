@@ -42,6 +42,8 @@ h1{font-size:clamp(32px,6vw,52px);line-height:1.05;margin:0;flex:1 1 260px}
   <div class="nm">
     <label for="fname">שם הפונט</label>
     <input id="fname" maxlength="40" value="הפונט שלי">
+    <label for="ename">באנגלית</label>
+    <input id="ename" maxlength="40" dir="ltr" placeholder="Shanel Rubik" style="width:170px">
   </div>
   <div id="dlnote"></div>
 </div></header>
@@ -70,7 +72,7 @@ main .wrap{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;padding-bot
   <div class="acts">
     <button id="b-img" class="hot">שמרי כתמונה</button>
     <button id="b-ios">התקיני באייפון</button>
-    <button id="b-pc">הורדה למחשב</button>
+    <button id="b-pc">הורדת קובץ פונט</button>
   </div>
 </section>
 
@@ -97,6 +99,17 @@ dialog ol{padding-inline-start:22px;margin:8px 0}dialog li{margin:6px 0}
   <div class="dlg-acts"><button id="img-go" class="hot">שתפי / שמרי</button><button data-close>סגירה</button></div>
   <div id="img-note" style="font-size:14px;margin-top:8px"></div>
 </dialog>
+<dialog id="d-pc">
+  <h2>קובץ פונט (ל-InShot ולמחשב)</h2>
+  <p style="margin:0 0 6px">הקובץ ייקרא בשם האנגלי של הפונט, למשל <b dir="ltr" id="pc-name"></b>.</p>
+  <ol>
+    <li>לוחצים על <b>הורידי קובץ</b> למטה. באייפון הקובץ נשמר באפליקציית <b>קבצים</b>, בתיקיית <b>הורדות</b>.</li>
+    <li><b>ב-InShot:</b> טקסט, לשונית הגופנים, <b>ייבוא</b>, ובוחרים את הקובץ מתוך הורדות. הפונט יופיע ברשימה בשם האנגלי.</li>
+    <li><b>במחשב:</b> לחיצה כפולה על הקובץ ואז <b>התקן</b>.</li>
+  </ol>
+  <div class="dlg-acts"><button id="pc-go" class="hot">הורידי קובץ</button><button data-close>סגירה</button></div>
+  <div id="pc-note" style="font-size:14px;margin-top:8px"></div>
+</dialog>
 <dialog id="d-ios">
   <h2>התקנת הפונט באייפון</h2>
   <ol>
@@ -104,7 +117,7 @@ dialog ol{padding-inline-start:22px;margin:8px 0}dialog li{margin:6px 0}
     <li>אם לא קפצה שאלה: פותחים את אפליקציית <b>קבצים</b>, נכנסים ל<b>הורדות</b> ולוחצים על הקובץ.</li>
     <li>פותחים <b>הגדרות</b>. למעלה מופיע <b>פרופיל הורד</b>. לוחצים עליו ואז <b>התקן</b>.</li>
     <li>מקלידים את קוד הטלפון ולוחצים שוב <b>התקן</b>. אם כתוב "לא מאומת", זה בסדר, זה הפונט שלך.</li>
-    <li>זהו. הפונט מופיע ב-Pages, Keynote, Word ובאפליקציות ציור ועיצוב. בוואטסאפ ובאינסטגרם אפל לא מאפשרת פונטים, לשם משתמשים ב"שמרי כתמונה".</li>
+    <li>זהו. הפונט לא מופיע ברשימת הגופנים בהגדרות, זה תקין. הוא מופיע ב-Keynote, Word ו-Phonto בשם האנגלי שנתת לו. ל-InShot משתמשים בכפתור "הורדת קובץ פונט".</li>
   </ol>
   <div class="dlg-acts"><button id="ios-go" class="hot">הורידי את הפרופיל</button><button data-close>סגירה</button></div>
   <div id="ios-note" style="font-size:14px;margin-top:8px"></div>
@@ -259,8 +272,10 @@ const FONTS=[
 const CATS=[['all','הכל'],['clean','נקיים'],['serif','קלאסיים'],['fun','כתב יד וכיף'],['fx','אפקטים']];
 const HE=[...'אבגדהוזחטיכךלמםנןסעפףצץקרשת'];
 const EXTRA_HE=[0x5BE,0x5F3,0x5F4,0x20AA];
+const latinOf=id=>id.split('-').map(w=>w[0].toUpperCase()+w.slice(1)).join(' ');
+const enName=()=>{const v=(S.en||'').replace(/[^A-Za-z0-9 -]/g,'').replace(/\s+/g,' ').trim();return v||('Shanel '+latinOf(S.base))};
 const TR={'א':'a','ב':'b','ג':'g','ד':'d','ה':'h','ו':'v','ז':'z','ח':'ch','ט':'t','י':'y','כ':'k','ך':'ch','ל':'l','מ':'m','ם':'m','נ':'n','ן':'n','ס':'s','ע':'a','פ':'p','ף':'f','צ':'tz','ץ':'tz','ק':'k','ר':'r','ש':'sh','ת':'t'};
-const DEF={base:'rubik',weight:700,width:100,slant:0,spacing:0,name:'הפונט שלי',drawn:{},pen:28,ghost:'font',cur:'א',text:'עטלף אבק נס דרך מזגן שהתפוצץ כי חם',ps:64,pz:100,px:0,py:0,tab:'p-style'};
+const DEF={en:'',base:'rubik',weight:700,width:100,slant:0,spacing:0,name:'הפונט שלי',drawn:{},pen:28,ghost:'font',cur:'א',text:'עטלף אבק נס דרך מזגן שהתפוצץ כי חם',ps:64,pz:100,px:0,py:0,tab:'p-style'};
 const $=id=>document.getElementById(id);
 let S=JSON.parse(JSON.stringify(DEF));
 const cache={};
@@ -314,7 +329,7 @@ async function buildFont(){
     const g=H.charToGlyph(ch);if(g&&g.index)add(c,g.path.commands,g.advanceWidth)}
   for(const c of [...EXTRA_HE,...range(0x20,0x7E)])for(const f of [H,L]){if(!f)continue;const g=f.charToGlyph(String.fromCodePoint(c));if(g&&(g.index||c===32)){add(c,g.path.commands,g.advanceWidth);break}}
   const nm=(S.name||'').trim()||'הפונט שלי';
-  const lat=[...nm].map(c=>TR[c]??c).join('').replace(/[^A-Za-z0-9 -]/g,'').replace(/\s+/g,' ').trim().replace(/\b\w/g,c=>c.toUpperCase())||'My Font';
+  const lat=enName();
   const font=new opentype.Font({familyName:lat,styleName:'Regular',unitsPerEm:upem,ascender:H.ascender,descender:H.descender,designer:'Shanel Fonts',glyphs});
   lastFamily=lat;
   if(/[\u0590-\u05FF]/.test(nm)){font.names.fontFamily.he=nm;font.names.fullName.he=nm}
@@ -348,6 +363,7 @@ function syncStyle(){
   $('slant').value=S.slant;$('o-slant').textContent=S.slant+'°';
   $('spacing').value=S.spacing;$('o-spacing').textContent=S.spacing;
   $('edit-base').textContent='עורכת את: '+info.n;
+  $('ename').placeholder='Shanel '+latinOf(info.id);
 }
 $('bases').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.base=b.dataset.id;S.weight=snapW(baseInfo(),S.weight);syncStyle();drawCanvas();schedule()});
 $('weight').addEventListener('input',e=>{S.weight=baseInfo().w[+e.target.value];syncStyle();drawCanvas();schedule()});
@@ -359,6 +375,7 @@ $('random').addEventListener('click',()=>{const f=FONTS[Math.floor(Math.random()
 $('txt').addEventListener('input',e=>{S.text=e.target.value;save()});
 $('psize').addEventListener('input',e=>{S.ps=+e.target.value;$('pv').style.setProperty('--ps',S.ps+'px');save()});
 $('fname').addEventListener('input',e=>{S.name=e.target.value;schedule()});
+$('ename').addEventListener('input',e=>{S.en=e.target.value;schedule()});
 
 // ---- tabs
 function showTab(p){S.tab=p;for(const t of document.querySelectorAll('[role=tab]')){const on=t.dataset.p===p;t.setAttribute('aria-selected',on);$(t.dataset.p).hidden=!on}if(p==='p-draw')drawCanvas();save()}
@@ -426,7 +443,7 @@ $('next').addEventListener('click',()=>{S.cur=HE[(HE.indexOf(S.cur)+1)%HE.length
 
 // ---- saving
 const fontName=()=>((S.name||'').trim()||'הפונט שלי');
-const fileName=ext=>(fontName().replace(/[^\p{L}\p{N} _-]/gu,'').trim()||'my-font')+'.'+ext;
+const fileName=ext=>(enName()||'my-font')+'.'+ext;
 async function saveFile(name,blob){
   if(downloads){try{await downloads.save({filename:name,data:blob});return 'ok'}catch(e){if(e&&e.code==='declined')return 'no'}}
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();
@@ -436,20 +453,28 @@ for(const d of document.querySelectorAll('dialog'))d.addEventListener('click',e=
 const ready=()=>{if(!lastBuf){alertNote('רגע, הפונט עוד נבנה...');return false}return true};
 function alertNote(t){$('status').textContent=t}
 
-$('b-pc').addEventListener('click',async()=>{if(!ready())return;await saveFile(fileName('otf'),new Blob([lastBuf],{type:'font/otf'}));$('status').textContent='במחשב: לחיצה כפולה על הקובץ ואז "התקן".'});
+let feP=null;
+const loadFE=()=>feP||(feP=new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='fe.min.js';sc.onload=()=>ok(window.FE);sc.onerror=no;document.head.appendChild(sc)}));
+async function ttfBuf(){
+  const FE=await loadFE(),en=enName();
+  return FE.toTTF(lastBuf.slice(0),t=>{const o=t['OS/2'];o.ulCodePageRange1=(o.ulCodePageRange1|1|32)>>>0;o.ulUnicodeRange1=(o.ulUnicodeRange1|(1<<11))>>>0;o.fsType=0;
+    const n=t.name;n.fontFamily=en;n.preferredFamily=en;n.fullName=en;n.fontSubFamily='Regular';n.preferredSubFamily='Regular';n.uniqueSubFamily=en+' Regular';n.postScriptName=en.replace(/[^A-Za-z0-9]/g,'')+'-Regular';n.designer='Shanel Fonts';n.manufacturer='Shanel Fonts'});
+}
+$('b-pc').addEventListener('click',()=>{$('pc-note').textContent='';$('pc-name').textContent=fileName('ttf');$('d-pc').showModal()});
+$('pc-go').addEventListener('click',async()=>{if(!ready())return;$('pc-note').textContent='מכין...';try{const b=await ttfBuf();const r=await saveFile(fileName('ttf'),new Blob([b],{type:'font/ttf'}));$('pc-note').textContent=r==='ok'?'ירד לתיקיית ההורדות.':''}catch(e){$('pc-note').textContent='משהו נכשל, נסי שוב.';console.error(e)}});
 
 // iPhone profile
 const uuid=()=>crypto.randomUUID?crypto.randomUUID().toUpperCase():'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.random()*16|0;return (c==='x'?r:(r&3|8)).toString(16)}).toUpperCase();
 const esc=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 function b64(buf){const u=new Uint8Array(buf);let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s).replace(/.{76}/g,'$&\n')}
-function profile(){
+function profile(buf){
   const nm=esc(fontName()),id='il.shanelfonts.'+(lastFamily||'font').replace(/[^A-Za-z0-9]/g,'').toLowerCase();
   return `<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
 <key>PayloadContent</key><array><dict>
 <key>Font</key><data>
-${b64(lastBuf)}
+${b64(buf)}
 </data>
 <key>Name</key><string>${nm}</string>
 <key>PayloadDisplayName</key><string>${nm}</string>
@@ -468,7 +493,7 @@ ${b64(lastBuf)}
 </dict></plist>`;
 }
 $('b-ios').addEventListener('click',()=>{$('ios-note').textContent='';$('d-ios').showModal()});
-$('ios-go').addEventListener('click',async()=>{if(!ready())return;const r=await saveFile(fileName('mobileconfig'),new Blob([profile()],{type:'application/x-apple-aspen-config'}));$('ios-note').textContent=r==='ok'?'ירד. עכשיו לשלב 3: הגדרות ואז "פרופיל הורד".':''});
+$('ios-go').addEventListener('click',async()=>{if(!ready())return;const r=await saveFile(fileName('mobileconfig'),new Blob([profile(await ttfBuf())],{type:'application/x-apple-aspen-config'}));$('ios-note').textContent=r==='ok'?'ירד. עכשיו לשלב 3: הגדרות ואז "פרופיל הורד".':''});
 
 // image
 const INKS=['#2a1018','#ffffff','#7b1530','#ff4f79','#0f8f85','#2d5bd7','#f2b705'];
@@ -504,7 +529,7 @@ function start(data){
   if(saved&&typeof saved==='object')S=Object.assign(JSON.parse(JSON.stringify(DEF)),saved);
   if(!S.drawn||typeof S.drawn!=='object')S.drawn={};
   if(S.text==='שלום! זה הפונט שלי')S.text=DEF.text;
-  $('fname').value=S.name;$('txt').value=S.text;$('psize').value=S.ps;$('pv').style.setProperty('--ps',S.ps+'px');
+  $('fname').value=S.name;$('ename').value=S.en||'';$('txt').value=S.text;$('psize').value=S.ps;$('pv').style.setProperty('--ps',S.ps+'px');
   syncStyle();syncDraw();showTab(S.tab||'p-style');rebuild();
   window.claude?.hot?.snapshot?.(()=>({S}));
 }
